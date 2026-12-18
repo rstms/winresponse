@@ -1,0 +1,7 @@
+winresponse
+winresponse.exe
+notes
+cruft
+*.core
+*.log
+*postactivate
