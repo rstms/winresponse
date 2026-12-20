@@ -41,14 +41,21 @@ var cfgFile string
 
 var rootCmd = &cobra.Command{
 	Version: "0.0.2",
-	Use: "winresponse OUTPUT_FILE",
-	Short: "autounattend.xml generator",
+	Use:     "winresponse OUTPUT_FILE",
+	Short:   "autounattend.xml generator",
 	Long: `
 Generate a customized windows setup autounattend.xml file
 `,
 	Args: cobra.RangeArgs(0, 1),
 	Run: func(cmd *cobra.Command, args []string) {
-		r, err := response.NewResponseFile(nil)
+		secrets := map[string]string{}
+		var err error
+		secretsDir := ViperGetString("secrets")
+		if secretsDir != "" {
+			secrets, err = response.ReadSecretsDir(secretsDir)
+			cobra.CheckErr(err)
+		}
+		r, err := response.NewResponseFile(secrets)
 		cobra.CheckErr(err)
 		template := ViperGetString("template")
 		if template != "" {
@@ -92,4 +99,5 @@ func init() {
 	OptionString(rootCmd, "windows-image-name", "i", "", "windows image name")
 	OptionSwitch(rootCmd, "macros", "", "output configuration macros")
 	OptionSwitch(rootCmd, "json", "", "output macros in json")
+	OptionString(rootCmd, "secrets", "", "", "read secrets from dir")
 }
