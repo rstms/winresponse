@@ -33,6 +33,7 @@ package cmd
 import (
 	"os"
 
+	"github.com/rstms/winresponse/response"
 	"github.com/spf13/cobra"
 )
 
@@ -40,20 +41,56 @@ var cfgFile string
 
 var rootCmd = &cobra.Command{
 	Version: "0.0.1",
-	Use:     "winresponse",
-	Short:   "A brief description of your application",
-	Long: `A longer description that spans multiple lines and likely contains
-examples and usage of using your application. For example:
-Cobra is a CLI library for Go that empowers applications.
-This application is a tool to generate the needed files
-to quickly create a Cobra application.`,
+	Use:     "winresponse OUTPUT_FILE",
+	Short:   "windows installer autounattend.xml generator",
+	Long: `
+Generate a customized autounattend.xml file for inclusion in windows setup
+media.
+`,
+	Args: cobra.RangeArgs(0, 1),
+	Run: func(cmd *cobra.Command, args []string) {
+		r, err := response.NewResponseFile(nil)
+		cobra.CheckErr(err)
+		template := ViperGetString("template")
+		if template != "" {
+
+			err := r.ReadTemplate(template)
+			cobra.CheckErr(err)
+		}
+		filename := ViperGetString("output")
+		if len(args) > 0 {
+			filename = args[0]
+		}
+		if ViperGetBool("macros") {
+			_, err := r.WriteMacros(filename)
+			cobra.CheckErr(err)
+			return
+		}
+		_, err = r.Write(filename)
+		cobra.CheckErr(err)
+	},
 }
+
 func Execute() {
 	err := rootCmd.Execute()
 	if err != nil {
 		os.Exit(1)
 	}
 }
+
 func init() {
 	CobraInit(rootCmd)
+	OptionString(rootCmd, "template", "r", "", "template filename")
+	OptionString(rootCmd, "output", "o", "-", "output filename")
+	OptionString(rootCmd, "administrator-password", "a", "", "administrator password or @filename")
+	OptionString(rootCmd, "display-name", "n", "", "display user name ")
+	OptionString(rootCmd, "hostname", "H", "", "hostname")
+	OptionString(rootCmd, "password", "p", "", "user password or @filename")
+	OptionString(rootCmd, "product-key", "k", "", "product key")
+	OptionString(rootCmd, "username", "u", "", "username")
+	OptionString(rootCmd, "wifi-password", "w", "", "wifi password or @filename")
+	OptionString(rootCmd, "wifi-ssid", "s", "", "wifi SSID")
+	OptionString(rootCmd, "windows-image-name", "i", "", "windows image name")
+	OptionSwitch(rootCmd, "macros", "", "output configuration macros")
+	OptionSwitch(rootCmd, "json", "", "output macros in json")
 }

@@ -9,7 +9,7 @@ default: build
 
 build: $(binary)
 
-$(binary): fmt
+$(binary): response/template.xml fmt
 	fix go build . ./...
 	go build
 
@@ -69,3 +69,13 @@ sterile: clean
 
 show-vars:
 	@$(foreach var,$(all_variables),echo $(var)=$($(var));)
+
+response/template.xml:
+	curl -o $@ https://raw.githubusercontent.com/rstms/win11-install/master/assets/template.xml
+
+testconfig:
+	rm -rf response/testdata/secrets
+	scp -r bunsen:src/win11-install/hosts/testboot/secrets response/testdata/secrets
+	scp bunsen:src/win11-install/assets/template.xml response/testdata/template.xml
+	scp bunsen:src/win11-install/assets/autounattend.xml response/testdata/expected.xml
+	diff -w response/template.xml response/testdata/template.xml

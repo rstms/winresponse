@@ -1,7 +1,8 @@
 winresponse
 winresponse.exe
 notes
-cruft
+.cruft
 *.core
 *.log
 *postactivate
+response/testdata/autounattend.xml

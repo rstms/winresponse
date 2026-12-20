@@ -1,0 +1,14 @@
+winaux:
+  verbose: true
+  debug: true
+  logfile: stderr
+  secrets:
+    ADMINISTRATOR_PASSWORD: test-admin-password
+    DISPLAY_NAME: user
+    HOSTNAME: TESTBOOT
+    PASSWORD: test-password
+    PRODUCT_KEY: VK7JG-NPQT8-HYMC4-XY62C-J9C8J
+    USERNAME: user
+    WINDOWS_IMAGE_NAME: "Windows 11 Pro"
+    WIFI_SSID: wifi-ssid
+    WIFI_PASSWORD: wifi-password
