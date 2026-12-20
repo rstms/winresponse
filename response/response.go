@@ -13,7 +13,7 @@ import (
 	"unicode/utf16"
 )
 
-const Version = "0.0.3"
+const Version = "0.0.4"
 
 //go:embed template.xml
 var templateData []byte
