@@ -8,16 +8,20 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"unicode/utf16"
 )
 
-const Version = "0.0.1"
+const Version = "0.0.3"
 
 //go:embed template.xml
 var templateData []byte
 
 const DefaultWindowsImageName = "Windows 11 Pro"
+const DefaultWifiSecurityType = "WPA3SAE"
+
+var AUTHENTICATION_REGEX = regexp.MustCompile(`^([[:space:]]*&lt;authentication&gt;)([^&]*)(&lt;/authentication&gt;[[:space:]]*)$`)
 
 var DefaultProductKeys map[string]string = map[string]string{
 	"Windows 11 Home":       "YTMG3-N6DKC-D18P2-9D6F8-5D8D4",
@@ -33,16 +37,21 @@ type ResponseFile struct {
 	debug         bool
 }
 
+func setDefault(args map[string]string, key, value string) {
+	_, ok := args[key]
+	if !ok {
+		args[key] = value
+	}
+}
+
 func NewResponseFile(args map[string]string) (*ResponseFile, error) {
 	//log.Printf("args: %s\n", FormatJSON(args))
 	if args == nil {
 		args = map[string]string{}
 	}
 
-	_, ok := args["WINDOWS_IMAGE_NAME"]
-	if !ok {
-		args["WINDOWS_IMAGE_NAME"] = DefaultWindowsImageName
-	}
+	setDefault(args, "WINDOWS_IMAGE_NAME", DefaultWindowsImageName)
+	setDefault(args, "WIFI_SECURITY_TYPE", DefaultWifiSecurityType)
 
 	r := ResponseFile{
 		TemplateLines: parseLines(templateData),
@@ -63,7 +72,7 @@ func NewResponseFile(args map[string]string) (*ResponseFile, error) {
 	if err != nil {
 		return nil, Fatal(err)
 	}
-	_, ok = args["DISPLAY_NAME"]
+	_, ok := args["DISPLAY_NAME"]
 	if !ok {
 		args["DISPLAY_NAME"] = username.Value
 	}
@@ -88,6 +97,10 @@ func NewResponseFile(args map[string]string) (*ResponseFile, error) {
 		return nil, Fatal(err)
 	}
 	_, err = r.AddMacro(args, "WIFI_SSID", "hex", "")
+	if err != nil {
+		return nil, Fatal(err)
+	}
+	_, err = r.AddMacro(args, "WIFI_SECURITY_TYPE", "", "")
 	if err != nil {
 		return nil, Fatal(err)
 	}
@@ -229,6 +242,17 @@ func EncodeHex(value string) (string, error) {
 func (r *ResponseFile) ExpandLine(line string) (string, error) {
 
 	if !strings.Contains(line, "<!--https://schneegans.de/") {
+		matches := AUTHENTICATION_REGEX.FindStringSubmatch(line)
+		if len(matches) == 4 {
+			//log.Printf("matches: %d %s\n", len(matches), FormatJSON(matches))
+			macro, err := r.GetMacro("WIFI_SECURITY_TYPE")
+			if err != nil {
+				return "", Fatal(err)
+			}
+			//log.Printf("old: %s\n", line)
+			line = matches[1] + macro.Encoded + matches[3]
+			//log.Printf("new: %s\n", line)
+		}
 		for _, macro := range r.Macros {
 			if strings.Contains(line, macro.Pattern) {
 				return strings.ReplaceAll(line, macro.Pattern, macro.Encoded), nil
