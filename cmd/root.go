@@ -41,11 +41,10 @@ var cfgFile string
 
 var rootCmd = &cobra.Command{
 	Version: "0.0.1",
-	Use:     "winresponse OUTPUT_FILE",
-	Short:   "windows installer autounattend.xml generator",
+	Use: "winresponse OUTPUT_FILE",
+	Short: "autounattend.xml generator",
 	Long: `
-Generate a customized autounattend.xml file for inclusion in windows setup
-media.
+Generate a customized windows setup autounattend.xml file
 `,
 	Args: cobra.RangeArgs(0, 1),
 	Run: func(cmd *cobra.Command, args []string) {
