@@ -40,7 +40,7 @@ import (
 var cfgFile string
 
 var rootCmd = &cobra.Command{
-	Version: "0.0.1",
+	Version: "0.0.2",
 	Use: "winresponse OUTPUT_FILE",
 	Short: "autounattend.xml generator",
 	Long: `
